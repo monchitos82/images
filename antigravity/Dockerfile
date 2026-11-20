@@ -43,6 +43,8 @@ ENV CHROME_PATH=/usr/bin/chromium
 RUN wget -qO- https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz \
     | tar -xz -C /usr/local/bin/ --strip-components=1
 
+RUN curl -fsSL https://code-server.dev/install.sh | sh
+
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash && \
     if [ -f /root/.local/bin/agy ]; then mv /root/.local/bin/agy /usr/local/bin/agy; fi && \
     chmod +x /usr/local/bin/agy
@@ -53,6 +55,7 @@ RUN useradd -ms /bin/bash antigravity && \
 
 RUN echo '#!/bin/sh' > /entrypoint.sh && \
     echo '/usr/bin/prometheus-node-exporter &> /tmp/node_exporter.log &' >> /entrypoint.sh && \
+    echo 'exec code-server --bind-addr 0.0.0.0:8099 --auth none' >> /entrypoint.sh && \
     chmod +x /entrypoint.sh
 
 USER antigravity
